@@ -332,11 +332,11 @@ function instantiate(q){
     inst.q = q.q; inst.expl = q.expl;
     inst.left = q.left;
     inst.right = q.right;
-    let order = q.right.map((_,i)=>i);
-    if(CONFIG.shuffleChoices) order = shuffle(order);
-    inst.rightShuffled = order.map(i=>q.right[i]);
+    // القيم المكررة (مثل 5% لعنصرين) تظهر مرة واحدة حتى لا تُحسب إجابة صحيحة خطأً
+    const uniq = q.right.filter((r,i)=> q.right.indexOf(r)===i);
+    inst.rightShuffled = CONFIG.shuffleChoices ? shuffle(uniq) : uniq;
     // لكل عنصر يسار: موقع الإجابة الصحيحة داخل القائمة المخلوطة
-    inst.correctMap = q.right.map((r,i)=> order.indexOf(i));
+    inst.correctMap = q.right.map(r=> inst.rightShuffled.indexOf(r));
   }
   return inst;
 }
